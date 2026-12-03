@@ -5,6 +5,8 @@ import { parseQuantity } from "../utils/parseQuantity";
 import BrutalBox from "./BrutalBox";
 import { Alert, Pressable, Text, TextInput, View } from "react-native";
 import { deleteItem, editItem, togglePurchased } from "../store/shoppingSlice";
+import { showFeedback } from "../store/feedbackSlice";
+import { validateItem } from "../utils/validateItem";
 
 interface ShoppingItemRowProps {
   item: ShoppingItem;
@@ -23,9 +25,13 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
   };
 
   const handleSave = () => {
-    const trimmedName = draftName.trim();
-    if (!trimmedName) return;
+    const error = validateItem(draftName, draftQuantity);
+    if (error) {
+      dispatch(showFeedback({ message: error, type: "error" }));
+      return;
+    }
 
+    const trimmedName = draftName.trim();
     dispatch(
       editItem({
         id: item.id,
@@ -33,6 +39,7 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
         quantity: parseQuantity(draftQuantity),
       })
     );
+    dispatch(showFeedback({ message: `Updated "${trimmedName}".`, type: "success" }));
     setIsEditing(false);
   };
 
@@ -46,7 +53,12 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
       {
         text: "Delete",
         style: "destructive",
-        onPress: () => dispatch(deleteItem(item.id)),
+               onPress: () => {
+          dispatch(deleteItem(item.id));
+          dispatch(
+            showFeedback({ message: `Deleted "${item.name}".`, type: "success" })
+          );
+        },
       },
     ]);
   };

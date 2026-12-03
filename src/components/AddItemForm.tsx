@@ -4,21 +4,29 @@ import { useAppDispatch } from "../store/hooks";
 import { addItem } from "../store/shoppingSlice";
 import BrutalBox from "./BrutalBox";
 import { parseQuantity } from "../utils/parseQuantity";
+import { showFeedback } from "../store/feedbackSlice";
+import { validateItem } from "../utils/validateItem";
 
 export default function AddItemForm() {
   const dispatch = useAppDispatch();
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("1");
 
-   const handleAdd = () => {
-    const trimmedName = name.trim();
-    if (!trimmedName) return;
+  const handleAdd = () => {
+    const error = validateItem(name, quantity);
+    if (error) {
+      dispatch(showFeedback({ message: error, type: "error" }));
+      return;
+    }
 
+    const trimmedName = name.trim();
     dispatch(addItem(trimmedName, parseQuantity(quantity)));
+    dispatch(
+      showFeedback({ message: `Added "${trimmedName}" to your list.`, type: "success" })
+    );
     setName("");
     setQuantity("1");
   };
-
   return (
     <BrutalBox className="bg-brand-blue p-4">
       <View className="flex-row">

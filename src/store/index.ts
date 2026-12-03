@@ -11,9 +11,11 @@ import {
   REHYDRATE,
 } from "redux-persist";
 import shoppingReducer from "./shoppingSlice";
+import feedbackReducer from "./feedbackSlice";
 
 const rootReducer = combineReducers({
   shopping: shoppingReducer,
+  feedback: feedbackReducer,
 });
 
 const persistConfig = {

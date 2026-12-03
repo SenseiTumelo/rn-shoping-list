@@ -1,7 +1,9 @@
-import { Pressable, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { useAppDispatch } from "../store/hooks";
-import { togglePurchased } from "../store/shoppingSlice";
+import { editItem, togglePurchased } from "../store/shoppingSlice";
 import { ShoppingItem } from "../types/shopping";
+import { parseQuantity } from "../utils/parseQuantity";
 import BrutalBox from "./BrutalBox";
 
 interface ShoppingItemRowProps {
@@ -10,6 +12,76 @@ interface ShoppingItemRowProps {
 
 export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
   const dispatch = useAppDispatch();
+  const [isEditing, setIsEditing] = useState(false);
+  const [draftName, setDraftName] = useState(item.name);
+  const [draftQuantity, setDraftQuantity] = useState(String(item.quantity));
+
+  const startEditing = () => {
+    setDraftName(item.name);
+    setDraftQuantity(String(item.quantity));
+    setIsEditing(true);
+  };
+
+  const handleSave = () => {
+    const trimmedName = draftName.trim();
+    if (!trimmedName) return;
+
+    dispatch(
+      editItem({
+        id: item.id,
+        name: trimmedName,
+        quantity: parseQuantity(draftQuantity),
+      })
+    );
+    setIsEditing(false);
+  };
+
+  const handleCancel = () => {
+    setIsEditing(false);
+  };
+
+  if (isEditing) {
+    return (
+      <BrutalBox className="bg-brand-blue p-3">
+        <View className="flex-row">
+          <TextInput
+            value={draftName}
+            onChangeText={setDraftName}
+            placeholder="Item name"
+            placeholderTextColor="#555555"
+            accessibilityLabel={`New name for ${item.name}`}
+            className="mr-3 flex-1 border-4 border-ink bg-white px-3 py-2 text-base font-bold text-ink"
+          />
+          <TextInput
+            value={draftQuantity}
+            onChangeText={setDraftQuantity}
+            keyboardType="number-pad"
+            accessibilityLabel={`New quantity for ${item.name}`}
+            className="w-16 border-4 border-ink bg-white px-3 py-2 text-center text-base font-bold text-ink"
+          />
+        </View>
+
+        <View className="mt-3 flex-row">
+          <Pressable
+            onPress={handleSave}
+            accessibilityRole="button"
+            accessibilityLabel={`Save changes to ${item.name}`}
+            className="mr-3 flex-1 items-center border-4 border-ink bg-brand-green py-2 active:opacity-70"
+          >
+            <Text className="font-extrabold uppercase text-ink">Save</Text>
+          </Pressable>
+          <Pressable
+            onPress={handleCancel}
+            accessibilityRole="button"
+            accessibilityLabel={`Cancel editing ${item.name}`}
+            className="flex-1 items-center border-4 border-ink bg-white py-2 active:opacity-70"
+          >
+            <Text className="font-extrabold uppercase text-ink">Cancel</Text>
+          </Pressable>
+        </View>
+      </BrutalBox>
+    );
+  }
 
   return (
     <BrutalBox
@@ -39,9 +111,18 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
         </Text>
       </View>
 
-      <View className="border-4 border-ink bg-brand-yellow px-2 py-1">
+      <View className="mr-2 border-4 border-ink bg-brand-yellow px-2 py-1">
         <Text className="font-extrabold text-ink">x{item.quantity}</Text>
       </View>
+
+      <Pressable
+        onPress={startEditing}
+        accessibilityRole="button"
+        accessibilityLabel={`Edit ${item.name}`}
+        className="border-4 border-ink bg-brand-pink px-2 py-1 active:opacity-70"
+      >
+        <Text className="font-extrabold uppercase text-ink">Edit</Text>
+      </Pressable>
     </BrutalBox>
   );
 }

@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
 import { useAppDispatch } from "../store/hooks";
-import { editItem, togglePurchased } from "../store/shoppingSlice";
 import { ShoppingItem } from "../types/shopping";
 import { parseQuantity } from "../utils/parseQuantity";
 import BrutalBox from "./BrutalBox";
+import { Alert, Pressable, Text, TextInput, View } from "react-native";
+import { deleteItem, editItem, togglePurchased } from "../store/shoppingSlice";
 
 interface ShoppingItemRowProps {
   item: ShoppingItem;
@@ -38,6 +38,17 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
 
   const handleCancel = () => {
     setIsEditing(false);
+  };
+
+    const handleDelete = () => {
+    Alert.alert("Delete item", `Remove "${item.name}" from your list?`, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => dispatch(deleteItem(item.id)),
+      },
+    ]);
   };
 
   if (isEditing) {
@@ -115,13 +126,22 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
         <Text className="font-extrabold text-ink">x{item.quantity}</Text>
       </View>
 
-      <Pressable
+            <Pressable
         onPress={startEditing}
         accessibilityRole="button"
         accessibilityLabel={`Edit ${item.name}`}
-        className="border-4 border-ink bg-brand-pink px-2 py-1 active:opacity-70"
+        className="mr-2 border-4 border-ink bg-brand-pink px-2 py-1 active:opacity-70"
       >
         <Text className="font-extrabold uppercase text-ink">Edit</Text>
+      </Pressable>
+
+      <Pressable
+        onPress={handleDelete}
+        accessibilityRole="button"
+        accessibilityLabel={`Delete ${item.name}`}
+        className="border-4 border-ink bg-brand-red px-3 py-1 active:opacity-70"
+      >
+        <Text className="font-extrabold text-ink">✕</Text>
       </Pressable>
     </BrutalBox>
   );

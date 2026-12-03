@@ -4,6 +4,7 @@ import AddItemForm from "../components/AddItemForm";
 import BrutalBox from "../components/BrutalBox";
 import ShoppingItemRow from "../components/ShoppingItemRow";
 import { useAppSelector } from "../store/hooks";
+import Toast from "../components/Toast";
 
 export default function Index() {
   const items = useAppSelector((state) => state.shopping.items);
@@ -33,6 +34,7 @@ export default function Index() {
           }
         />
       </View>
+      <Toast />
     </SafeAreaView>
   );
 }

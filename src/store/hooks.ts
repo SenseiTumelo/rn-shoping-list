@@ -16,6 +16,7 @@ import shoppingReducer from "./shoppingSlice";
 
 const rootReducer = combineReducers({
   shopping: shoppingReducer,
+  
 });
 
 const persistConfig = {

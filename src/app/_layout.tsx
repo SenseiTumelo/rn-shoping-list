@@ -7,12 +7,11 @@ import { persistor, store } from "../store";
 
 function LoadingScreen() {
   return (
-    <View className="flex-1 items-center justify-center bg-cream">
-      <ActivityIndicator size="large" color="#000000" />
+    <View className="flex-1 items-center justify-center bg-sun">
+      <ActivityIndicator size="large" color="#111111" />
     </View>
   );
 }
-
 export default function RootLayout() {
   return (
     <Provider store={store}>

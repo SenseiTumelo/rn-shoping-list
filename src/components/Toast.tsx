@@ -1,8 +1,7 @@
 import { useEffect } from "react";
+import { AccessibilityInfo, Text, View } from "react-native";
 import { clearFeedback } from "../store/feedbackSlice";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import BrutalBox from "./BrutalBox";
-import { AccessibilityInfo, Text, View } from "react-native";
 
 export default function Toast() {
   const dispatch = useAppDispatch();
@@ -31,12 +30,16 @@ export default function Toast() {
       accessibilityLiveRegion="polite"
       className="absolute left-5 right-5 top-2"
     >
-      <BrutalBox className={`p-3 ${isError ? "bg-brand-red" : "bg-brand-green"}`}>
-        <Text className="text-base font-extrabold text-ink">
+      <View
+        className={`rounded-2xl px-4 py-3 shadow-lg ${
+          isError ? "bg-danger" : "bg-ink"
+        }`}
+      >
+        <Text className="text-base font-bold text-white">
           {isError ? "✕ " : "✓ "}
           {message}
         </Text>
-      </BrutalBox>
+      </View>
     </View>
   );
 }

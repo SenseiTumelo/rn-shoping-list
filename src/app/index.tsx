@@ -4,12 +4,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import AddItemForm from "../components/AddItemForm";
 import BrutalBox from "../components/BrutalBox";
 import ShoppingItemRow from "../components/ShoppingItemRow";
-import { useAppSelector } from "../store/hooks";
 import Toast from "../components/Toast";
+import { useAppSelector } from "../store/hooks";
 import { groupByCategory } from "../utils/groupByCategory";
 
 export default function Index() {
   const items = useAppSelector((state) => state.shopping.items);
+  const sections = useMemo(() => groupByCategory(items), [items]);
 
   return (
     <SafeAreaView className="flex-1 bg-cream">

@@ -3,16 +3,16 @@ import { CategoryId } from "../types/shopping";
 export interface Category {
   id: CategoryId;
   label: string;
-  bgClass: string;
+  dotClass: string;
 }
 
 export const CATEGORIES: Category[] = [
-  { id: "produce", label: "Produce", bgClass: "bg-brand-green" },
-  { id: "dairy", label: "Dairy", bgClass: "bg-brand-blue" },
-  { id: "meat", label: "Meat & Fish", bgClass: "bg-brand-red" },
-  { id: "bakery", label: "Bakery", bgClass: "bg-brand-yellow" },
-  { id: "household", label: "Household", bgClass: "bg-brand-pink" },
-  { id: "other", label: "Other", bgClass: "bg-white" },
+  { id: "produce", label: "Produce", dotClass: "bg-green-500" },
+  { id: "dairy", label: "Dairy", dotClass: "bg-sky-500" },
+  { id: "meat", label: "Meat & Fish", dotClass: "bg-red-500" },
+  { id: "bakery", label: "Bakery", dotClass: "bg-amber-700" },
+  { id: "household", label: "Household", dotClass: "bg-purple-500" },
+  { id: "other", label: "Other", dotClass: "bg-neutral-400" },
 ];
 
 export const DEFAULT_CATEGORY: CategoryId = "other";

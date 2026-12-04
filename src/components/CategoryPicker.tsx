@@ -20,12 +20,12 @@ export default function CategoryPicker({ value, onChange }: CategoryPickerProps)
             accessibilityRole="radio"
             accessibilityState={{ selected }}
             accessibilityLabel={category.label}
-            className={`mb-2 mr-2 min-h-[44px] justify-center border-4 border-ink px-3 ${
-              selected ? category.bgClass : "bg-white"
+            className={`mb-2 mr-2 min-h-[44px] justify-center rounded-full px-4 ${
+              selected ? "bg-ink" : "bg-sun-dark/40"
             }`}
           >
             <Text
-              className={`text-ink ${selected ? "font-extrabold" : "font-bold"}`}
+              className={`font-bold ${selected ? "text-white" : "text-ink"}`}
             >
               {selected ? "✓ " : ""}
               {category.label}

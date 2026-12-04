@@ -1,10 +1,12 @@
-import { FlatList, Text, View } from "react-native";
+import { useMemo } from "react";
+import { SectionList, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AddItemForm from "../components/AddItemForm";
 import BrutalBox from "../components/BrutalBox";
 import ShoppingItemRow from "../components/ShoppingItemRow";
 import { useAppSelector } from "../store/hooks";
 import Toast from "../components/Toast";
+import { groupByCategory } from "../utils/groupByCategory";
 
 export default function Index() {
   const items = useAppSelector((state) => state.shopping.items);
@@ -23,13 +25,24 @@ export default function Index() {
 
         <AddItemForm />
 
-        <FlatList
-          accessibilityRole="list" 
+        <SectionList
+          accessibilityRole="list"
           className="mt-6"
-          data={items}
+          sections={sections}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <ShoppingItemRow item={item} />}
+          renderSectionHeader={({ section }) => (
+            <View
+              accessibilityRole="header"
+              className={`mb-3 mt-3 self-start border-4 border-ink px-3 py-1 ${section.category.bgClass}`}
+            >
+              <Text className="text-base font-extrabold uppercase text-ink">
+                {section.category.label} ({section.data.length})
+              </Text>
+            </View>
+          )}
           ItemSeparatorComponent={() => <View className="h-3" />}
+          stickySectionHeadersEnabled={false}
           contentContainerStyle={{ paddingBottom: 24 }}
           ListEmptyComponent={
             <Text className="mt-4 text-center text-base font-bold text-ink">

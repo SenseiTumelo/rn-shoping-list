@@ -10,8 +10,8 @@ import {
   REGISTER,
   REHYDRATE,
 } from "redux-persist";
-import shoppingReducer from "./shoppingSlice";
 import feedbackReducer from "./feedbackSlice";
+import shoppingReducer from "./shoppingSlice";
 
 const rootReducer = combineReducers({
   shopping: shoppingReducer,

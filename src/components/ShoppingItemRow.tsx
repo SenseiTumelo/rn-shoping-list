@@ -1,13 +1,11 @@
 import { useState } from "react";
-import { useAppDispatch } from "../store/hooks";
-import { ShoppingItem } from "../types/shopping";
-import { parseQuantity } from "../utils/parseQuantity";
-import BrutalBox from "./BrutalBox";
 import { Alert, Pressable, Text, TextInput, View } from "react-native";
-import { deleteItem, editItem, togglePurchased } from "../store/shoppingSlice";
 import { showFeedback } from "../store/feedbackSlice";
+import { useAppDispatch } from "../store/hooks";
+import { deleteItem, editItem, togglePurchased } from "../store/shoppingSlice";
+import { CategoryId, ShoppingItem } from "../types/shopping";
+import { parseQuantity } from "../utils/parseQuantity";
 import { validateItem } from "../utils/validateItem";
-import { CategoryId } from "../types/shopping";
 import CategoryPicker from "./CategoryPicker";
 
 interface ShoppingItemRowProps {
@@ -19,12 +17,15 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draftName, setDraftName] = useState(item.name);
   const [draftQuantity, setDraftQuantity] = useState(String(item.quantity));
-  const [draftCategory, setDraftCategory] = useState<CategoryId>(item.category);
+  const [draftCategory, setDraftCategory] = useState<CategoryId>(
+    item.category ?? "other"
+  );
+
   const startEditing = () => {
     setDraftName(item.name);
     setDraftQuantity(String(item.quantity));
-    setIsEditing(true);
     setDraftCategory(item.category ?? "other");
+    setIsEditing(true);
   };
 
   const handleSave = () => {
@@ -51,13 +52,13 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
     setIsEditing(false);
   };
 
-    const handleDelete = () => {
+  const handleDelete = () => {
     Alert.alert("Delete item", `Remove "${item.name}" from your list?`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
         style: "destructive",
-               onPress: () => {
+        onPress: () => {
           dispatch(deleteItem(item.id));
           dispatch(
             showFeedback({ message: `Deleted "${item.name}".`, type: "success" })
@@ -69,53 +70,57 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
 
   if (isEditing) {
     return (
-      <BrutalBox className="bg-brand-blue p-3">
+      <View className="rounded-3xl bg-sun-soft p-3">
         <View className="flex-row">
           <TextInput
             value={draftName}
             onChangeText={setDraftName}
             placeholder="Item name"
-            placeholderTextColor="#555555"
+            placeholderTextColor="#6B6B6B"
+            maxLength={40}
             accessibilityLabel={`New name for ${item.name}`}
-            className="mr-3 flex-1 border-4 border-ink bg-white px-3 py-2 text-base font-bold text-ink"
+            className="mr-3 flex-1 rounded-full bg-white px-4 py-3 text-base font-semibold text-ink"
           />
           <TextInput
             value={draftQuantity}
             onChangeText={setDraftQuantity}
             keyboardType="number-pad"
+            maxLength={2}
             accessibilityLabel={`New quantity for ${item.name}`}
-            className="w-16 border-4 border-ink bg-white px-3 py-2 text-center text-base font-bold text-ink"
+            className="w-16 rounded-full bg-white px-3 py-3 text-center text-base font-semibold text-ink"
           />
         </View>
+
         <View className="mt-3">
           <CategoryPicker value={draftCategory} onChange={setDraftCategory} />
         </View>
-        <View className="mt-3 flex-row">
+
+        <View className="flex-row">
           <Pressable
             onPress={handleSave}
             accessibilityRole="button"
             accessibilityLabel={`Save changes to ${item.name}`}
-            className="mr-3 flex-1 items-center border-4 border-ink bg-brand-green py-2 active:opacity-70"
+            className="mr-3 min-h-[44px] flex-1 items-center justify-center rounded-full bg-ink active:opacity-80"
           >
-            <Text className="font-extrabold uppercase text-ink">Save</Text>
+            <Text className="font-bold text-white">Save</Text>
           </Pressable>
           <Pressable
             onPress={handleCancel}
             accessibilityRole="button"
             accessibilityLabel={`Cancel editing ${item.name}`}
-            className="flex-1 items-center border-4 border-ink bg-white py-2 active:opacity-70"
+            className="min-h-[44px] flex-1 items-center justify-center rounded-full bg-white active:opacity-80"
           >
-            <Text className="font-extrabold uppercase text-ink">Cancel</Text>
+            <Text className="font-bold text-ink">Cancel</Text>
           </Pressable>
         </View>
-      </BrutalBox>
+      </View>
     );
   }
 
   return (
-    <BrutalBox
-      className={`flex-row items-center p-3 ${
-        item.purchased ? "bg-brand-green" : "bg-white"
+    <View
+      className={`flex-row items-center rounded-3xl p-3 ${
+        item.purchased ? "bg-neutral-100" : "bg-sun-pale"
       }`}
     >
       <Pressable
@@ -125,10 +130,12 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
         accessibilityState={{ checked: item.purchased }}
         accessibilityLabel={item.name}
         accessibilityHint="Double tap to mark as purchased or not purchased"
-        className="mr-3 h-8 w-8 items-center justify-center border-4 border-ink bg-white"
+        className={`mr-3 h-8 w-8 items-center justify-center rounded-full ${
+          item.purchased ? "bg-ink" : "border-2 border-ink bg-white"
+        }`}
       >
         {item.purchased && (
-          <Text className="text-lg font-extrabold text-ink">✓</Text>
+          <Text className="text-base font-bold text-white">✓</Text>
         )}
       </Pressable>
 
@@ -136,8 +143,8 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
         <Text
           accessibilityElementsHidden
           importantForAccessibility="no"
-          className={`text-lg font-extrabold text-ink ${
-            item.purchased ? "line-through" : ""
+          className={`text-lg font-bold ${
+            item.purchased ? "text-muted line-through" : "text-ink"
           }`}
         >
           {item.name}
@@ -147,28 +154,28 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
       <View
         accessible
         accessibilityLabel={`Quantity ${item.quantity}`}
-        className="mr-2 border-4 border-ink bg-brand-yellow px-2 py-1"
+        className="mr-2 rounded-full bg-sun px-3 py-1"
       >
-        <Text className="font-extrabold text-ink">x{item.quantity}</Text>
+        <Text className="font-bold text-ink">x{item.quantity}</Text>
       </View>
 
-            <Pressable
+      <Pressable
         onPress={startEditing}
         accessibilityRole="button"
         accessibilityLabel={`Edit ${item.name}`}
-        className="mr-2 min-h-[44px] items-center justify-center border-4 border-ink bg-brand-pink px-2 active:opacity-70"
+        className="mr-2 h-11 w-11 items-center justify-center rounded-full bg-ink active:opacity-80"
       >
-        <Text className="font-extrabold uppercase text-ink">Edit</Text>
+        <Text className="text-base font-bold text-white">✎</Text>
       </Pressable>
 
       <Pressable
         onPress={handleDelete}
         accessibilityRole="button"
         accessibilityLabel={`Delete ${item.name}`}
-        className="min-h-[44px] min-w-[44px] items-center justify-center border-4 border-ink bg-brand-red active:opacity-70"
+        className="h-11 w-11 items-center justify-center rounded-full bg-white active:opacity-80"
       >
-        <Text className="font-extrabold text-ink">✕</Text>
+        <Text className="text-base font-bold text-danger">✕</Text>
       </Pressable>
-    </BrutalBox>
+    </View>
   );
 }

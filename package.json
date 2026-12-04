@@ -6,7 +6,6 @@
     "@expo/ui": "~58.0.30",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@reduxjs/toolkit": "^2.16.0",
-    "@types/jest": "30.0.0",
     "expo": "~58.1.0",
     "expo-constants": "~58.0.16",
     "expo-device": "~58.0.5",
@@ -20,8 +19,6 @@
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
-    "jest": "~30.5.2",
-    "jest-expo": "~58.0.16",
     "nativewind": "^4.2.7",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -36,13 +33,19 @@
     "redux-persist": "^6.0.0"
   },
   "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/mocha": "^10.0.10",
     "@types/react": "~19.3.0",
+    "jest": "^30.5.2",
+    "jest-expo": "^58.0.16",
     "tailwindcss": "^3.4.19",
     "typescript": "~6.0.3"
   },
-  
-  "jest": {
-  "preset": "jest-expo"
+"jest": {
+  "preset": "jest-expo",
+  "moduleNameMapper": {
+    "^immer$": "<rootDir>/node_modules/immer/dist/cjs/index.js"
+  }
 },
   "scripts": {
     "start": "expo start",

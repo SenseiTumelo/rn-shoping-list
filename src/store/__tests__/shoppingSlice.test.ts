@@ -5,8 +5,20 @@ import reducer, {
   togglePurchased,
 } from "../shoppingSlice";
 
-const milk = { id: "1", name: "Milk", quantity: 2, purchased: false };
-const bread = { id: "2", name: "Bread", quantity: 1, purchased: false };
+const milk = {
+  id: "1",
+  name: "Milk",
+  quantity: 2,
+  purchased: false,
+  category: "dairy" as const,
+};
+const bread = {
+  id: "2",
+  name: "Bread",
+  quantity: 1,
+  purchased: false,
+  category: "bakery" as const,
+};
 
 describe("shoppingSlice reducer", () => {
   it("returns the initial state", () => {
@@ -15,8 +27,8 @@ describe("shoppingSlice reducer", () => {
   });
 
   describe("addItem", () => {
-    it("adds a new, not purchased item", () => {
-      const state = reducer({ items: [] }, addItem("Milk", 2));
+    it("adds a new, not purchased item with its category", () => {
+      const state = reducer({ items: [] }, addItem("Milk", 2, "dairy"));
 
       expect(state.items).toHaveLength(1);
       expect(state.items[0]).toEqual({
@@ -24,11 +36,17 @@ describe("shoppingSlice reducer", () => {
         name: "Milk",
         quantity: 2,
         purchased: false,
+        category: "dairy",
       });
     });
 
+    it("uses the category 'other' when none is given", () => {
+      const state = reducer({ items: [] }, addItem("Salt", 1));
+      expect(state.items[0].category).toBe("other");
+    });
+
     it("trims spaces around the name", () => {
-      const state = reducer({ items: [] }, addItem("  Bread  ", 1));
+      const state = reducer({ items: [] }, addItem("  Bread  ", 1, "bakery"));
       expect(state.items[0].name).toBe("Bread");
     });
 
@@ -41,10 +59,10 @@ describe("shoppingSlice reducer", () => {
   });
 
   describe("editItem", () => {
-    it("updates the name and quantity but keeps the rest", () => {
+    it("updates name, quantity and category but keeps the rest", () => {
       const state = reducer(
         { items: [{ ...milk, purchased: true }] },
-        editItem({ id: "1", name: "Oat milk", quantity: 3 })
+        editItem({ id: "1", name: "Oat milk", quantity: 3, category: "other" })
       );
 
       expect(state.items[0]).toEqual({
@@ -52,13 +70,14 @@ describe("shoppingSlice reducer", () => {
         name: "Oat milk",
         quantity: 3,
         purchased: true,
+        category: "other",
       });
     });
 
     it("only changes the item with the matching id", () => {
       const state = reducer(
         { items: [milk, bread] },
-        editItem({ id: "1", name: "Oat milk", quantity: 3 })
+        editItem({ id: "1", name: "Oat milk", quantity: 3, category: "dairy" })
       );
 
       expect(state.items[1]).toEqual(bread);
@@ -68,7 +87,7 @@ describe("shoppingSlice reducer", () => {
       const start = { items: [milk] };
       const state = reducer(
         start,
-        editItem({ id: "999", name: "Ghost", quantity: 1 })
+        editItem({ id: "999", name: "Ghost", quantity: 1, category: "other" })
       );
 
       expect(state).toEqual(start);

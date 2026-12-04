@@ -31,12 +31,15 @@ describe("shopping list store (integration)", () => {
     store.dispatch(togglePurchased(id));
     expect(store.getState().shopping.items[0].purchased).toBe(true);
 
-    store.dispatch(editItem({ id, name: "Oat milk", quantity: 5 }));
+    store.dispatch(
+      editItem({ id, name: "Oat milk", quantity: 5, category: "dairy" })
+    );
     expect(store.getState().shopping.items[0]).toEqual({
       id,
       name: "Oat milk",
       quantity: 5,
       purchased: true,
+      category: "dairy",
     });
 
     store.dispatch(deleteItem(id));

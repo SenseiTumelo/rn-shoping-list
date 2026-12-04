@@ -20,14 +20,14 @@ export default function CategoryPicker({ value, onChange }: CategoryPickerProps)
             accessibilityRole="radio"
             accessibilityState={{ selected }}
             accessibilityLabel={category.label}
-            className={`mb-2 mr-2 min-h-[44px] justify-center rounded-full px-4 ${
-              selected ? "bg-ink" : "bg-sun-dark/40"
+            className={`mb-2 mr-2 min-h-[44px] flex-row items-center justify-center rounded-full px-4 ${
+              selected ? "bg-primary" : "bg-canvas"
             }`}
           >
+            <Text className="mr-1">{category.emoji}</Text>
             <Text
               className={`font-bold ${selected ? "text-white" : "text-ink"}`}
             >
-              {selected ? "✓ " : ""}
               {category.label}
             </Text>
           </Pressable>

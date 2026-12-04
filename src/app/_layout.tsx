@@ -7,8 +7,8 @@ import { persistor, store } from "../store";
 
 function LoadingScreen() {
   return (
-    <View className="flex-1 items-center justify-center bg-sun">
-      <ActivityIndicator size="large" color="#111111" />
+    <View className="flex-1 items-center justify-center bg-canvas">
+      <ActivityIndicator size="large" color="#6C3FE0" />
     </View>
   );
 }

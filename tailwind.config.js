@@ -5,15 +5,15 @@ module.exports = {
    theme: {
     extend: {
       colors: {
-        sun: {
-          DEFAULT: "#FDB827",
-          dark: "#E39E0B",
-          soft: "#FFE29A",
-          pale: "#FFF5D6",
+        primary: {
+          DEFAULT: "#6C3FE0",
+          light: "#EFE9FF",
         },
-        ink: "#111111",
-        muted: "#6B6B6B",
-        danger: "#C62828",
+        ink: "#14141F",
+        muted: "#6E6E85",
+        canvas: "#F3F4FB",
+        peach: "#FBE5D6",
+        danger: "#D93A4A",
       },
     },
   },

@@ -1,27 +1,42 @@
-import { CategoryId } from "../types/shopping";
+import { Category } from "../types/shopping";
 
-export interface Category {
-  id: CategoryId;
-  label: string;
-  emoji: string;
-  dotClass: string;
-  tintClass: string;
-}
+export const OTHER_ID = "other";
 
-export const CATEGORIES: Category[] = [
-  { id: "produce", label: "Produce", emoji: "🥦", dotClass: "bg-green-500", tintClass: "bg-green-100" },
-  { id: "dairy", label: "Dairy", emoji: "🥛", dotClass: "bg-sky-500", tintClass: "bg-sky-100" },
-  { id: "meat", label: "Meat & Fish", emoji: "🥩", dotClass: "bg-red-500", tintClass: "bg-red-100" },
-  { id: "bakery", label: "Bakery", emoji: "🍞", dotClass: "bg-amber-600", tintClass: "bg-amber-100" },
-  { id: "household", label: "Household", emoji: "🧴", dotClass: "bg-purple-500", tintClass: "bg-purple-100" },
-  { id: "other", label: "Other", emoji: "🛒", dotClass: "bg-neutral-400", tintClass: "bg-neutral-100" },
+export const DEFAULT_CATEGORIES: Category[] = [
+  { id: "produce", name: "Produce", emoji: "🥦", colorIndex: 0 },
+  { id: "dairy", name: "Dairy", emoji: "🥛", colorIndex: 1 },
+  { id: "meat", name: "Meat & Fish", emoji: "🥩", colorIndex: 2 },
+  { id: "bakery", name: "Bakery", emoji: "🍞", colorIndex: 3 },
+  { id: "household", name: "Household", emoji: "🧴", colorIndex: 4 },
+  { id: OTHER_ID, name: "Other", emoji: "🛒", colorIndex: 5 },
 ];
 
-export const DEFAULT_CATEGORY: CategoryId = "other";
+export const CATEGORY_COLORS = [
+  { dot: "bg-green-500", tint: "bg-green-100" },
+  { dot: "bg-sky-500", tint: "bg-sky-100" },
+  { dot: "bg-red-500", tint: "bg-red-100" },
+  { dot: "bg-amber-600", tint: "bg-amber-100" },
+  { dot: "bg-purple-500", tint: "bg-purple-100" },
+  { dot: "bg-neutral-400", tint: "bg-neutral-100" },
+  { dot: "bg-pink-500", tint: "bg-pink-100" },
+  { dot: "bg-teal-500", tint: "bg-teal-100" },
+];
 
-export function getCategory(id?: string): Category {
+export const NEW_CATEGORY_COLOR_CYCLE = [0, 1, 2, 3, 4, 6, 7];
+
+export const EMOJI_CHOICES = [
+  "🍎", "🥕", "🧀", "🐟", "🍫", "🥤", "🧃", "🍝",
+  "🧼", "🏠", "💊", "🐶", "🎁", "🧺", "🔧", "🌿",
+];
+
+export function getCategoryColor(colorIndex: number) {
+  return CATEGORY_COLORS[colorIndex % CATEGORY_COLORS.length];
+}
+
+export function findCategory(categories: Category[], id?: string): Category {
   return (
-    CATEGORIES.find((category) => category.id === id) ??
-    CATEGORIES[CATEGORIES.length - 1]
+    categories.find((category) => category.id === id) ??
+    categories.find((category) => category.id === OTHER_ID) ??
+    DEFAULT_CATEGORIES[DEFAULT_CATEGORIES.length - 1]
   );
 }

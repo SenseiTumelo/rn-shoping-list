@@ -1,5 +1,7 @@
 import { createSlice, nanoid, PayloadAction } from "@reduxjs/toolkit";
-import { CategoryId, ShoppingItem } from "../types/shopping";
+import { OTHER_ID } from "../constants/categories";
+import { ShoppingItem } from "../types/shopping";
+import { deleteCategory } from "./categoriesSlice";
 
 interface ShoppingState {
   items: ShoppingItem[];
@@ -17,7 +19,7 @@ const shoppingSlice = createSlice({
       reducer(state, action: PayloadAction<ShoppingItem>) {
         state.items.push(action.payload);
       },
-      prepare(name: string, quantity: number, category: CategoryId = "other") {
+      prepare(name: string, quantity: number, category: string = OTHER_ID) {
         return {
           payload: {
             id: nanoid(),
@@ -35,7 +37,7 @@ const shoppingSlice = createSlice({
         id: string;
         name: string;
         quantity: number;
-        category: CategoryId;
+        category: string;
       }>
     ) {
       const item = state.items.find((i) => i.id === action.payload.id);
@@ -54,6 +56,15 @@ const shoppingSlice = createSlice({
         item.purchased = !item.purchased;
       }
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(deleteCategory, (state, action) => {
+      state.items.forEach((item) => {
+        if (item.category === action.payload) {
+          item.category = OTHER_ID;
+        }
+      });
+    });
   },
 });
 

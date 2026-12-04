@@ -8,6 +8,7 @@ import { useAppSelector } from "../store/hooks";
 import { ShoppingItem } from "../types/shopping";
 import { groupByCategory } from "../utils/groupByCategory";
 
+
 type SheetState = { mode: "add" } | { mode: "edit"; item: ShoppingItem } | null;
 
 const HERO_EMOJIS = ["🥬", "🍅", "🥕", "🍋", "🥑"];

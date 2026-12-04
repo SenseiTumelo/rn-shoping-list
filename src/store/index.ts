@@ -12,16 +12,18 @@ import {
 } from "redux-persist";
 import feedbackReducer from "./feedbackSlice";
 import shoppingReducer from "./shoppingSlice";
+import categoriesReducer from "./categoriesSlice";
 
 const rootReducer = combineReducers({
   shopping: shoppingReducer,
+  categories: categoriesReducer,
   feedback: feedbackReducer,
 });
 
 const persistConfig = {
   key: "root",
   storage: AsyncStorage,
-  whitelist: ["shopping"],
+  whitelist: ["shopping", "categories"],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

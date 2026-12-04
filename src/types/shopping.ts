@@ -1,15 +1,14 @@
-export type CategoryId =
-  | "produce"
-  | "dairy"
-  | "meat"
-  | "bakery"
-  | "household"
-  | "other";
-
 export interface ShoppingItem {
   id: string;
   name: string;
   quantity: number;
   purchased: boolean;
-  category: CategoryId;
+  category: string;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  emoji: string;
+  colorIndex: number;
 }

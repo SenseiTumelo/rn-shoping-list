@@ -1,56 +1,125 @@
-# Welcome to your Expo app 👋
+# Shopping List App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native shopping list app built with Expo, Redux Toolkit and NativeWind (Tailwind CSS), styled in a neubrutalism look. Users can add, edit, delete and tick off items, and the list is saved on the device.
 
-## Get started
+## Features
 
-1. Install dependencies
+- Add items with a name and a quantity
+- Edit the name or quantity of an item
+- Delete items (with a confirmation popup)
+- Mark items as purchased with a checkbox
+- The list is saved on the device and loaded again when the app reopens
+- Success and error messages for add, edit and delete
+- Screen reader support (labels, roles, hints and announcements)
+- Automated tests for Redux actions, reducers and helper functions
 
-   ```bash
-   npm install
-   ```
+## Tech stack
 
-2. Start the app
+| Tool | Purpose |
+| --- | --- |
+| Expo + Expo Router | App framework and routing |
+| React Native + TypeScript | UI and type safety |
+| Redux Toolkit + React-Redux | State management |
+| redux-persist + AsyncStorage | Saving the list on the device |
+| NativeWind (Tailwind CSS 3) | Styling |
+| Jest + jest-expo | Testing |
 
-   ```bash
-   npx expo start
-   ```
+## Getting started
 
-In the output, you'll find options to open the app in a
+### Prerequisites
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- [Node.js](https://nodejs.org/) (LTS version) and npm
+- The **Expo Go** app on your phone, or an Android emulator / iOS simulator
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+### Install and run
 
 ```bash
-npm run reset-project
+# 1. Install the dependencies
+npm install
+
+# 2. Start the development server
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Scan the QR code with Expo Go (Android) or the Camera app (iPhone), or press `a` / `i` in the terminal to open an emulator.
 
-### Other setup steps
+If styles look wrong or something seems out of date, restart with a clean cache:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npx expo start -c
+```
 
-## Learn more
+### Run the tests
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npm test              # run all tests once
+npm run test:watch    # re-run tests whenever a file changes
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Project structure
 
-## Join the community
+```
+src/
+  app/
+    _layout.tsx          Root layout: Redux Provider and PersistGate
+    index.tsx            Home screen (title, add form, list, toast)
+  components/
+    AddItemForm.tsx      Inputs and button for adding items
+    BrutalBox.tsx        Box with a hard offset shadow (neubrutalism)
+    ShoppingItemRow.tsx  One list row: checkbox, edit mode, delete
+    Toast.tsx            Success / error message
+  store/
+    index.ts             Store setup and persistence configuration
+    hooks.ts             Typed useAppDispatch and useAppSelector
+    shoppingSlice.ts     Shopping list state, actions and reducers
+    feedbackSlice.ts     Message shown in the toast
+    __tests__/           Reducer and store integration tests
+  types/
+    shopping.ts          ShoppingItem type
+  utils/
+    parseQuantity.ts     Turns input text into a safe quantity
+    validateItem.ts      Checks name and quantity, returns an error text
+    __tests__/           Helper function tests
+global.css               Tailwind directives
+tailwind.config.js       Tailwind setup and color palette
+```
 
-Join our community of developers creating universal apps.
+## How it works
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### State management
+
+The Redux store has two slices:
+
+- **`shopping`**: `{ items: ShoppingItem[] }`, where each item is `{ id, name, quantity, purchased }`.
+  - `addItem(name, quantity)` adds an item. The `id` is generated in a `prepare` function.
+  - `editItem({ id, name, quantity })` changes the name and quantity of one item.
+  - `deleteItem(id)` removes an item.
+  - `togglePurchased(id)` flips the purchased flag.
+- **`feedback`**: the message and type (`success` or `error`) shown in the toast. It is **not** saved.
+
+### Persistence
+
+`redux-persist` saves the `shopping` slice to AsyncStorage after every change and restores it on startup. `PersistGate` in `src/app/_layout.tsx` waits for the saved data before showing the app, so the list never flashes empty. Only `shopping` is whitelisted in `src/store/index.ts`.
+
+### Validation and feedback
+
+`validateItem` checks every add and edit before anything is dispatched:
+
+- The name must not be empty and must be 40 characters or less.
+- The quantity must be a whole number from 1 to 99.
+
+On an error, a red message appears in the toast and nothing is changed. After a successful add, edit or delete, a green message appears. Messages disappear after about 2.5 seconds.
+
+### Accessibility
+
+- Buttons, inputs and checkboxes have labels, roles and hints.
+- Touch targets are at least 44 points.
+- Toast messages are announced by screen readers.
+- Meaning never depends on color alone (symbols and strike-through are used as well).
+
+## Testing
+
+Tests live in `__tests__` folders next to the code they test:
+
+- `shoppingSlice.test.ts`: unit tests for every reducer, including edge cases such as unknown ids.
+- `store.integration.test.ts`: a real store, dispatching actions

@@ -7,6 +7,8 @@ import { Alert, Pressable, Text, TextInput, View } from "react-native";
 import { deleteItem, editItem, togglePurchased } from "../store/shoppingSlice";
 import { showFeedback } from "../store/feedbackSlice";
 import { validateItem } from "../utils/validateItem";
+import { CategoryId } from "../types/shopping";
+import CategoryPicker from "./CategoryPicker";
 
 interface ShoppingItemRowProps {
   item: ShoppingItem;
@@ -17,11 +19,12 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draftName, setDraftName] = useState(item.name);
   const [draftQuantity, setDraftQuantity] = useState(String(item.quantity));
-
+  const [draftCategory, setDraftCategory] = useState<CategoryId>(item.category);
   const startEditing = () => {
     setDraftName(item.name);
     setDraftQuantity(String(item.quantity));
     setIsEditing(true);
+    setDraftCategory(item.category ?? "other");
   };
 
   const handleSave = () => {
@@ -37,6 +40,7 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
         id: item.id,
         name: trimmedName,
         quantity: parseQuantity(draftQuantity),
+        category: draftCategory,
       })
     );
     dispatch(showFeedback({ message: `Updated "${trimmedName}".`, type: "success" }));
@@ -83,7 +87,9 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
             className="w-16 border-4 border-ink bg-white px-3 py-2 text-center text-base font-bold text-ink"
           />
         </View>
-
+        <View className="mt-3">
+          <CategoryPicker value={draftCategory} onChange={setDraftCategory} />
+        </View>
         <View className="mt-3 flex-row">
           <Pressable
             onPress={handleSave}

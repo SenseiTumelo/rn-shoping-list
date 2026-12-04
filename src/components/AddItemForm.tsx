@@ -6,11 +6,14 @@ import BrutalBox from "./BrutalBox";
 import { parseQuantity } from "../utils/parseQuantity";
 import { showFeedback } from "../store/feedbackSlice";
 import { validateItem } from "../utils/validateItem";
+import { CategoryId } from "../types/shopping";
+import CategoryPicker from "./CategoryPicker";
 
 export default function AddItemForm() {
   const dispatch = useAppDispatch();
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("1");
+  const [category, setCategory] = useState<CategoryId>("other");
 
   const handleAdd = () => {
     const error = validateItem(name, quantity);
@@ -50,7 +53,9 @@ export default function AddItemForm() {
           className="w-16 border-4 border-ink bg-white px-3 py-2 text-center text-base font-bold text-ink"
         />
       </View>
-
+      <View className="mt-3">
+        <CategoryPicker value={category} onChange={setCategory} />
+      </View>
       <Pressable
         onPress={handleAdd}
         accessibilityRole="button"

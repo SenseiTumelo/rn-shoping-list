@@ -35,6 +35,9 @@ export default function AddItemForm() {
           onChangeText={setName}
           placeholder="Item name"
           placeholderTextColor="#555555"
+          maxLength={40}
+          returnKeyType="done"
+          onSubmitEditing={handleAdd}
           accessibilityLabel="Item name"
           className="mr-3 flex-1 border-4 border-ink bg-white px-3 py-2 text-base font-bold text-ink"
         />
@@ -42,6 +45,7 @@ export default function AddItemForm() {
           value={quantity}
           onChangeText={setQuantity}
           keyboardType="number-pad"
+          maxLength={2}
           accessibilityLabel="Quantity"
           className="w-16 border-4 border-ink bg-white px-3 py-2 text-center text-base font-bold text-ink"
         />

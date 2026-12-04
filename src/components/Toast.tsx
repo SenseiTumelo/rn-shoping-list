@@ -1,8 +1,8 @@
 import { useEffect } from "react";
-import { Text, View } from "react-native";
 import { clearFeedback } from "../store/feedbackSlice";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import BrutalBox from "./BrutalBox";
+import { AccessibilityInfo, Text, View } from "react-native";
 
 export default function Toast() {
   const dispatch = useAppDispatch();
@@ -10,6 +10,8 @@ export default function Toast() {
 
   useEffect(() => {
     if (!message) return;
+
+    AccessibilityInfo.announceForAccessibility(message);
 
     const timer = setTimeout(() => {
       dispatch(clearFeedback());

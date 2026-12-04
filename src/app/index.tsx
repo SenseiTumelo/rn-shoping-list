@@ -13,7 +13,10 @@ export default function Index() {
     <SafeAreaView className="flex-1 bg-cream">
       <View className="flex-1 px-5 pt-4">
         <BrutalBox className="mb-4 bg-brand-yellow p-4" containerClassName="mb-3">
-          <Text className="text-3xl font-extrabold uppercase text-ink">
+          <Text
+            accessibilityRole="header"
+            className="text-3xl font-extrabold uppercase text-ink"
+          >
             Shopping List
           </Text>
         </BrutalBox>
@@ -21,6 +24,7 @@ export default function Index() {
         <AddItemForm />
 
         <FlatList
+          accessibilityRole="list" 
           className="mt-6"
           data={items}
           keyExtractor={(item) => item.id}

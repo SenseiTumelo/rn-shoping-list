@@ -114,9 +114,11 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
     >
       <Pressable
         onPress={() => dispatch(togglePurchased(item.id))}
+        hitSlop={8}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: item.purchased }}
-        accessibilityLabel={`Mark ${item.name} as purchased`}
+        accessibilityLabel={item.name}
+        accessibilityHint="Double tap to mark as purchased or not purchased"
         className="mr-3 h-8 w-8 items-center justify-center border-4 border-ink bg-white"
       >
         {item.purchased && (
@@ -126,6 +128,8 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
 
       <View className="flex-1">
         <Text
+          accessibilityElementsHidden
+          importantForAccessibility="no"
           className={`text-lg font-extrabold text-ink ${
             item.purchased ? "line-through" : ""
           }`}
@@ -134,7 +138,11 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
         </Text>
       </View>
 
-      <View className="mr-2 border-4 border-ink bg-brand-yellow px-2 py-1">
+      <View
+        accessible
+        accessibilityLabel={`Quantity ${item.quantity}`}
+        className="mr-2 border-4 border-ink bg-brand-yellow px-2 py-1"
+      >
         <Text className="font-extrabold text-ink">x{item.quantity}</Text>
       </View>
 
@@ -142,7 +150,7 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
         onPress={startEditing}
         accessibilityRole="button"
         accessibilityLabel={`Edit ${item.name}`}
-        className="mr-2 border-4 border-ink bg-brand-pink px-2 py-1 active:opacity-70"
+        className="mr-2 min-h-[44px] items-center justify-center border-4 border-ink bg-brand-pink px-2 active:opacity-70"
       >
         <Text className="font-extrabold uppercase text-ink">Edit</Text>
       </Pressable>
@@ -151,7 +159,7 @@ export default function ShoppingItemRow({ item }: ShoppingItemRowProps) {
         onPress={handleDelete}
         accessibilityRole="button"
         accessibilityLabel={`Delete ${item.name}`}
-        className="border-4 border-ink bg-brand-red px-3 py-1 active:opacity-70"
+        className="min-h-[44px] min-w-[44px] items-center justify-center border-4 border-ink bg-brand-red active:opacity-70"
       >
         <Text className="font-extrabold text-ink">✕</Text>
       </Pressable>

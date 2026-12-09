@@ -1,30 +1,75 @@
 import { useMemo, useState } from "react";
 import { Pressable, SectionList, Switch, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import CategorySheet from "../components/CategorySheet";
 import ItemSheet from "../components/ItemSheet";
 import ShoppingItemRow from "../components/ShoppingItemRow";
 import Toast from "../components/Toast";
+import { getCategoryColor, OTHER_ID } from "../constants/categories";
 import { useAppSelector } from "../store/hooks";
-import { ShoppingItem } from "../types/shopping";
+import { Category, ShoppingItem } from "../types/shopping";
 import { groupByCategory } from "../utils/groupByCategory";
 
+type ItemSheetState =
+  | { mode: "add" }
+  | { mode: "edit"; item: ShoppingItem }
+  | null;
 
-type SheetState = { mode: "add" } | { mode: "edit"; item: ShoppingItem } | null;
+type CategorySheetState =
+  | { mode: "add" }
+  | { mode: "edit"; category: Category }
+  | null;
 
 const HERO_EMOJIS = ["🥬", "🍅", "🥕", "🍋", "🥑"];
 
 export default function Index() {
   const insets = useSafeAreaInsets();
   const items = useAppSelector((state) => state.shopping.items);
-  const [sheet, setSheet] = useState<SheetState>(null);
+  const categories = useAppSelector((state) => state.categories.items);
+
+  const [itemSheet, setItemSheet] = useState<ItemSheetState>(null);
+  const [categorySheet, setCategorySheet] = useState<CategorySheetState>(null);
   const [hideBought, setHideBought] = useState(false);
+  const [expandedIds, setExpandedIds] = useState<string[]>([]);
+
+  const toggleExpanded = (id: string) => {
+    setExpandedIds((current) =>
+      current.includes(id)
+        ? current.filter((existing) => existing !== id)
+        : [...current, id]
+    );
+  };
 
   const visibleItems = useMemo(
     () => (hideBought ? items.filter((item) => !item.purchased) : items),
     [items, hideBought]
   );
-  const sections = useMemo(() => groupByCategory(visibleItems), [visibleItems]);
+
+  const sections = useMemo(
+    () =>
+      groupByCategory(visibleItems, categories).map((section) => {
+        const expanded = expandedIds.includes(section.category.id);
+        return {
+          category: section.category,
+          total: section.data.length,
+          expanded,
+          data: expanded ? section.data : [],
+        };
+      }),
+    [visibleItems, categories, expandedIds]
+  );
+
   const leftCount = items.filter((item) => !item.purchased).length;
+
+  const defaultCategory =
+    [...expandedIds]
+      .reverse()
+      .find((id) => categories.some((category) => category.id === id)) ?? OTHER_ID;
+
+  const editingCategoryItemCount =
+    categorySheet?.mode === "edit"
+      ? items.filter((item) => item.category === categorySheet.category.id).length
+      : 0;
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-peach">
@@ -67,7 +112,17 @@ export default function Index() {
           </View>
         </View>
 
-        <View className="mt-4 flex-1 rounded-3xl border border-neutral-100 bg-white px-3 shadow-sm">
+        <Pressable
+          onPress={() => setCategorySheet({ mode: "add" })}
+          accessibilityRole="button"
+          accessibilityLabel="New category"
+          className="mt-3 min-h-[44px] flex-row items-center self-start rounded-full bg-primary-light px-4"
+        >
+          <Text className="mr-1 text-base font-bold text-primary">+</Text>
+          <Text className="font-bold text-primary">New category</Text>
+        </Pressable>
+
+        <View className="mt-3 flex-1 rounded-3xl border border-neutral-100 bg-white px-3 shadow-sm">
           <SectionList
             accessibilityRole="list"
             sections={sections}
@@ -75,33 +130,74 @@ export default function Index() {
             renderItem={({ item }) => (
               <ShoppingItemRow
                 item={item}
-                onEdit={(selected) => setSheet({ mode: "edit", item: selected })}
+                onEdit={(selected) => setItemSheet({ mode: "edit", item: selected })}
               />
             )}
-            renderSectionHeader={({ section }) => (
-              <View
-                accessibilityRole="header"
-                className="mb-1 mt-4 flex-row items-center bg-white"
-              >
-                <View
-                  className={`mr-2 h-3 w-3 rounded-full ${section.category.dotClass}`}
-                />
-                <Text className="text-xs font-bold uppercase tracking-wide text-muted">
-                  {section.category.label} ({section.data.length})
+            renderSectionHeader={({ section }) => {
+              const color = getCategoryColor(section.category.colorIndex);
+              const countLabel = `${section.total} ${
+                section.total === 1 ? "item" : "items"
+              }`;
+
+              return (
+                <View className="flex-row items-center bg-white py-1">
+                  <Pressable
+                    onPress={() => toggleExpanded(section.category.id)}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: section.expanded }}
+                    accessibilityLabel={`${section.category.name}, ${countLabel}`}
+                    accessibilityHint={
+                      section.expanded
+                        ? "Double tap to collapse"
+                        : "Double tap to show items"
+                    }
+                    className="min-h-[52px] flex-1 flex-row items-center"
+                  >
+                    <View
+                      className={`mr-3 h-10 w-10 items-center justify-center rounded-full ${color.tint}`}
+                    >
+                      <Text className="text-lg">{section.category.emoji}</Text>
+                    </View>
+                    <Text className="flex-1 text-base font-extrabold text-ink">
+                      {section.category.name}
+                    </Text>
+                    <View className="mr-2 rounded-full bg-canvas px-2.5 py-0.5">
+                      <Text className="text-xs font-bold text-muted">
+                        {section.total}
+                      </Text>
+                    </View>
+                    <Text className="text-base text-muted">
+                      {section.expanded ? "▾" : "▸"}
+                    </Text>
+                  </Pressable>
+
+                  {section.category.id !== OTHER_ID && (
+                    <Pressable
+                      onPress={() =>
+                        setCategorySheet({ mode: "edit", category: section.category })
+                      }
+                      accessibilityRole="button"
+                      accessibilityLabel={`Edit category ${section.category.name}`}
+                      className="ml-1 h-11 w-11 items-center justify-center rounded-full"
+                    >
+                      <Text className="text-base text-muted">✎</Text>
+                    </Pressable>
+                  )}
+                </View>
+              );
+            }}
+            renderSectionFooter={({ section }) =>
+              section.expanded && section.total === 0 ? (
+                <Text className="pb-3 pl-3 text-sm font-semibold text-muted">
+                  No items here yet.
                 </Text>
-              </View>
-            )}
+              ) : null
+            }
             ItemSeparatorComponent={() => <View className="h-px bg-neutral-100" />}
+            SectionSeparatorComponent={() => <View className="h-px bg-neutral-100" />}
             stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: 120 }}
-            ListEmptyComponent={
-              <Text className="mt-8 text-center text-base font-semibold text-muted">
-                {items.length === 0
-                  ? "Your list is empty. Tap Add Item to start!"
-                  : "Everything is bought. Nice!"}
-              </Text>
-            }
           />
         </View>
       </View>
@@ -112,7 +208,7 @@ export default function Index() {
         style={{ bottom: insets.bottom + 24 }}
       >
         <Pressable
-          onPress={() => setSheet({ mode: "add" })}
+          onPress={() => setItemSheet({ mode: "add" })}
           accessibilityRole="button"
           accessibilityLabel="Add item"
           className="min-h-[52px] flex-row items-center rounded-full bg-primary px-7 shadow-lg active:opacity-90"
@@ -123,10 +219,19 @@ export default function Index() {
       </View>
 
       <ItemSheet
-        visible={sheet !== null}
-        mode={sheet?.mode === "edit" ? "edit" : "add"}
-        item={sheet?.mode === "edit" ? sheet.item : undefined}
-        onClose={() => setSheet(null)}
+        visible={itemSheet !== null}
+        mode={itemSheet?.mode === "edit" ? "edit" : "add"}
+        item={itemSheet?.mode === "edit" ? itemSheet.item : undefined}
+        defaultCategory={defaultCategory}
+        onClose={() => setItemSheet(null)}
+      />
+
+      <CategorySheet
+        visible={categorySheet !== null}
+        mode={categorySheet?.mode === "edit" ? "edit" : "add"}
+        category={categorySheet?.mode === "edit" ? categorySheet.category : undefined}
+        itemCount={editingCategoryItemCount}
+        onClose={() => setCategorySheet(null)}
       />
 
       <Toast />

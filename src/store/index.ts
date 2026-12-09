@@ -10,9 +10,9 @@ import {
   REGISTER,
   REHYDRATE,
 } from "redux-persist";
+import categoriesReducer from "./categoriesSlice";
 import feedbackReducer from "./feedbackSlice";
 import shoppingReducer from "./shoppingSlice";
-import categoriesReducer from "./categoriesSlice";
 
 const rootReducer = combineReducers({
   shopping: shoppingReducer,

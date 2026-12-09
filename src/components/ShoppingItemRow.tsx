@@ -1,5 +1,4 @@
 import { Pressable, Text, View } from "react-native";
-import { getCategory } from "../constants/categories";
 import { useAppDispatch } from "../store/hooks";
 import { togglePurchased } from "../store/shoppingSlice";
 import { ShoppingItem } from "../types/shopping";
@@ -11,10 +10,9 @@ interface ShoppingItemRowProps {
 
 export default function ShoppingItemRow({ item, onEdit }: ShoppingItemRowProps) {
   const dispatch = useAppDispatch();
-  const category = getCategory(item.category);
 
   return (
-    <View className="flex-row items-center py-3">
+    <View className="flex-row items-center py-2 pl-3">
       <Pressable
         onPress={() => dispatch(togglePurchased(item.id))}
         hitSlop={10}
@@ -37,14 +35,6 @@ export default function ShoppingItemRow({ item, onEdit }: ShoppingItemRowProps) 
         accessibilityLabel={`Edit ${item.name}, quantity ${item.quantity}`}
         className="ml-3 min-h-[44px] flex-1 flex-row items-center"
       >
-        <View
-          className={`mr-3 h-10 w-10 items-center justify-center rounded-full ${
-            category.tintClass
-          } ${item.purchased ? "opacity-50" : ""}`}
-        >
-          <Text className="text-lg">{category.emoji}</Text>
-        </View>
-
         <Text
           className={`flex-1 text-base font-bold ${
             item.purchased ? "text-muted line-through" : "text-ink"

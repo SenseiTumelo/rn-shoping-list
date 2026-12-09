@@ -12,6 +12,7 @@ function LoadingScreen() {
     </View>
   );
 }
+
 export default function RootLayout() {
   return (
     <Provider store={store}>

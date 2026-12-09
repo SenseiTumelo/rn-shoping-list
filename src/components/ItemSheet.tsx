@@ -8,10 +8,11 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { OTHER_ID } from "../constants/categories";
 import { showFeedback } from "../store/feedbackSlice";
 import { useAppDispatch } from "../store/hooks";
 import { addItem, deleteItem, editItem } from "../store/shoppingSlice";
-import { CategoryId, ShoppingItem } from "../types/shopping";
+import { ShoppingItem } from "../types/shopping";
 import { validateItem } from "../utils/validateItem";
 import CategoryPicker from "./CategoryPicker";
 
@@ -19,14 +20,21 @@ interface ItemSheetProps {
   visible: boolean;
   mode: "add" | "edit";
   item?: ShoppingItem;
+  defaultCategory?: string;
   onClose: () => void;
 }
 
-export default function ItemSheet({ visible, mode, item, onClose }: ItemSheetProps) {
+export default function ItemSheet({
+  visible,
+  mode,
+  item,
+  defaultCategory,
+  onClose,
+}: ItemSheetProps) {
   const dispatch = useAppDispatch();
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState(1);
-  const [category, setCategory] = useState<CategoryId>("other");
+  const [category, setCategory] = useState<string>(OTHER_ID);
   const [error, setError] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
@@ -34,11 +42,11 @@ export default function ItemSheet({ visible, mode, item, onClose }: ItemSheetPro
     if (visible) {
       setName(item?.name ?? "");
       setQuantity(item?.quantity ?? 1);
-      setCategory(item?.category ?? "other");
+      setCategory(item?.category ?? defaultCategory ?? OTHER_ID);
       setError(null);
       setConfirmingDelete(false);
     }
-  }, [visible, item]);
+  }, [visible, item, defaultCategory]);
 
   const handleDone = () => {
     const validationError = validateItem(name, String(quantity));
